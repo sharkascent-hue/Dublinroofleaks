@@ -284,14 +284,14 @@
   function banner() {
     let b = $('#cookiebar'); if (b) { b.classList.add('show'); html.classList.add('cb-open'); return; }
     b = document.createElement('div'); b.id = 'cookiebar'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Cookie choices');
-    b.innerHTML = '<p><span class="cb-d">We use Google Analytics cookies to see how people use this site. If you decline, only anonymous, cookie-free visit counts are sent.</span><span class="cb-m">We use analytics cookies.</span> <a href="/privacy-policy/"><span class="cb-d">Privacy policy</span><span class="cb-m">Privacy</span></a></p><div class="cb-btns"><button type="button" class="btn btn-outline" data-c="no">Decline</button><button type="button" class="btn btn-blue" data-c="yes">Accept</button></div>';
+    b.innerHTML = '<p><span class="cb-d">We use Google Analytics and Google Ads cookies to see how people use this site and whether our ads work. If you decline, only anonymous, cookie-free counts are sent.</span><span class="cb-m">We use analytics and ad cookies.</span> <a href="/privacy-policy/"><span class="cb-d">Privacy policy</span><span class="cb-m">Privacy</span></a></p><div class="cb-btns"><button type="button" class="btn btn-outline" data-c="no">Decline</button><button type="button" class="btn btn-blue" data-c="yes">Accept</button></div>';
     document.body.appendChild(b);
     b.addEventListener('click', e => {
       const c = e.target.closest('[data-c]'); if (!c) return;
       const yes = c.dataset.c === 'yes'; setConsent(yes ? 'yes' : 'no');
       b.classList.remove('show'); html.classList.remove('cb-open');
-      if (window.gtag) window.gtag('consent', 'update', { analytics_storage: yes ? 'granted' : 'denied' });
-      if (!yes) document.cookie.split(';').forEach(k => { const n = k.split('=')[0].trim(); if (/^_ga/.test(n)) { document.cookie = n + '=; Max-Age=0; path=/; domain=.' + location.hostname.replace(/^www\./, ''); document.cookie = n + '=; Max-Age=0; path=/'; } });
+      if (window.gtag) window.gtag('consent', 'update', { analytics_storage: yes ? 'granted' : 'denied', ad_storage: yes ? 'granted' : 'denied', ad_user_data: yes ? 'granted' : 'denied', ad_personalization: yes ? 'granted' : 'denied' });
+      if (!yes) document.cookie.split(';').forEach(k => { const n = k.split('=')[0].trim(); if (/^_(ga|gcl)/.test(n)) { document.cookie = n + '=; Max-Age=0; path=/; domain=.' + location.hostname.replace(/^www\./, ''); document.cookie = n + '=; Max-Age=0; path=/'; } });
     });
     requestAnimationFrame(() => { b.classList.add('show'); html.classList.add('cb-open'); });
   }
