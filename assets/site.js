@@ -221,17 +221,37 @@
 
   /* quote forms (hero dropdown + contact page) */
   $$('form.qf [required]').forEach(i => i.addEventListener('input', () => { const f = i.closest('.field'); if (f && i.value.trim()) f.classList.remove('err'); }));
+  $$('form.qf input[name=name], form.qf input[name=phone]').forEach(i => i.addEventListener('input', () => i.classList.remove('bad')));
   $$('form.qf').forEach(form => form.addEventListener('submit', async e => {
     e.preventDefault();
     if ($('.hp input', form) && $('.hp input', form).value) return;
     const badEmail = i => i.type === 'email' && i.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value.trim());
-    const missing = $$('input,select,textarea', form).filter(i => i.name !== 'website' && ((i.required && !i.value.trim()) || badEmail(i) || (i.type === 'tel' && i.value.replace(/\D/g, '').length < 7)));
+    // Name and phone are a must: block blanks, spaces only and made-up numbers before anything is sent.
+    const nameEl = form.elements.name, phoneEl = form.elements.phone, pe = $('.perr', form);
+    [nameEl, phoneEl].forEach(i => i && i.classList.remove('bad'));
+    const nm = nameEl ? nameEl.value.trim().replace(/\s+/g, ' ') : '';
+    // +353 is fixed, so we want the 9 digits after it (85 123 4567). Also accept 085 123 4567,
+    // +353 85 123 4567 or 00353..., and 8-digit Dublin landlines (1 234 5678).
+    let digits = phoneEl ? phoneEl.value.replace(/\D/g, '') : '';
+    if (digits.indexOf('00353') === 0) digits = digits.slice(5);
+    else if (digits.indexOf('353') === 0 && digits.length > 10) digits = digits.slice(3);
+    if (digits.charAt(0) === '0') digits = digits.slice(1);
+    const okPhone = (digits.length === 9 || (digits.length === 8 && digits.charAt(0) === '1')) && !/^(\d)\1+$/.test(digits);
+    const problem = nameEl && !/[A-Za-z\u00C0-\u024F]{2,}/.test(nm) ? [nameEl, 'Please enter your name.']
+      : phoneEl && !okPhone ? [phoneEl, 'Please enter your 9-digit number after +353, e.g. 85 123 4567.'] : null;
+    const missing = $$('input,select,textarea', form).filter(i => i.name !== 'website' && i !== nameEl && i !== phoneEl && ((i.required && !i.value.trim()) || badEmail(i)));
     $$('.field', form).forEach(f => f.classList.remove('err'));
     missing.forEach(i => i.closest('.field') && i.closest('.field').classList.add('err'));
-    const fe = $('.ferr', form); if (fe) fe.style.display = missing.length ? 'block' : 'none';
+    const fe = $('.ferr', form); if (fe) fe.style.display = missing.length && !problem ? 'block' : 'none';
+    if (pe) { pe.textContent = problem ? problem[1] : ''; pe.hidden = !problem; }
+    if (problem) { problem[0].classList.add('bad'); if (!pe) alert(problem[1]); problem[0].focus(); return; }
     if (missing.length) { missing[0].focus(); return; }
+    let nice = '';
+    if (phoneEl) { nice = digits.length === 9 ? digits.replace(/^(\d{2})(\d{3})(\d{4})$/, '$1 $2 $3') : digits.replace(/^(\d)(\d{3})(\d{4})$/, '$1 $2 $3'); phoneEl.value = nice; }
+    if (nameEl) nameEl.value = nm;
     const btn = $('button[type=submit]', form); const orig = btn.innerHTML; btn.disabled = true; btn.textContent = 'Sending…';
     const data = {}; $$('input,select,textarea', form).forEach(i => { if (i.name && i.name !== 'website' && i.value.trim()) data[i.name] = i.value; });
+    if (phoneEl) data.phone = '+353 ' + nice;
     const ok = () => { track('generate_lead', { form_location: form.closest('.hero') ? 'hero' : 'contact_page', page_path: location.pathname, service: data.service || '' }); const m = $('.ok', form); if (m) form.classList.add('sent'); m.style.display = 'block'; try { m.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} form.reset(); $$('.field', form).forEach(f => f.classList.remove('err')); };
     try {
       if (CONFIG.formEndpoint) { const payload = Object.assign({ access_key: CONFIG.formKey, subject: 'New quote request from ' + (data.name || 'website') + (data.service ? ' — ' + data.service : ''), from_name: 'Vantage Roof Repairs website', botcheck: '' }, data); const r = await fetch(CONFIG.formEndpoint, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); const j = await r.json().catch(() => ({})); if (!r.ok || j.success === false) throw new Error((j && j.message) || ('HTTP ' + r.status)); ok(); }

@@ -665,3 +665,17 @@ html.touch .in[data-reveal],html.touch .in[data-split],html.touch .in[data-clip]
 .hform .ferr{background:#fdecec;border-color:#f3b4b4;color:#9b1c1c}
 .hform .ok{background:#eaf6ee;border-color:#bfe3c9;color:#1f6b3a}
 .hform .field.err::after{color:#c62828}
+/* phone: fixed +353 joined to the left of the input */
+.field .tel{display:flex;align-items:stretch;min-width:0}
+.field .tel .cc{display:flex;align-items:center;flex:none;padding:0 12px;border:1.5px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:#e9eef5;color:var(--ink);font-weight:700;font-size:1rem;line-height:1;white-space:nowrap;user-select:none}
+.field .tel input{flex:1 1 auto;min-width:0;border-radius:0 10px 10px 0}
+.hform .field .tel .cc{border-color:#c5d0e0}
+.field .tel input.bad,.field input.bad{border-color:#e04b4b!important;box-shadow:0 0 0 4px rgba(224,75,75,.15)}
+.field .tel:has(input.bad) .cc{border-color:#e04b4b}
+.field .tel{border-radius:10px;transition:box-shadow .2s}
+.field .tel input:focus,.field .tel input.bad{box-shadow:none}
+.field .tel:focus-within{box-shadow:0 0 0 4px rgba(20,121,224,.16)}
+.field .tel:has(input.bad){box-shadow:0 0 0 4px rgba(224,75,75,.15)}
+.perr{background:#fdecec;border:1px solid #f3b4b4;color:#9b1c1c;padding:10px 14px;border-radius:10px;margin:10px 0 0;font-weight:600;font-size:.92rem;max-width:none}
+.perr[hidden]{display:none}
+@media (max-width:400px){.hform .field .tel .cc{padding:0 8px;font-size:.95rem}.hform .field .tel input{padding-left:9px;padding-right:9px}}
