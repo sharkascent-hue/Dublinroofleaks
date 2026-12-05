@@ -221,14 +221,13 @@
 
   /* quote forms (hero dropdown + contact page) */
   $$('form.qf [required]').forEach(i => i.addEventListener('input', () => { const f = i.closest('.field'); if (f && i.value.trim()) f.classList.remove('err'); }));
-  $$('form.qf input[name=name], form.qf input[name=phone]').forEach(i => i.addEventListener('input', () => i.classList.remove('bad')));
+  $$('form.qf input[name=name], form.qf input[name=phone], form.qf input[name=email]').forEach(i => i.addEventListener('input', () => i.classList.remove('bad')));
   $$('form.qf').forEach(form => form.addEventListener('submit', async e => {
     e.preventDefault();
     if ($('.hp input', form) && $('.hp input', form).value) return;
-    const badEmail = i => i.type === 'email' && i.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value.trim());
     // Name and phone are a must: block blanks, spaces only and made-up numbers before anything is sent.
-    const nameEl = form.elements.name, phoneEl = form.elements.phone, pe = $('.perr', form);
-    [nameEl, phoneEl].forEach(i => i && i.classList.remove('bad'));
+    const nameEl = form.elements.name, phoneEl = form.elements.phone, emailEl = form.elements.email, pe = $('.perr', form);
+    [nameEl, phoneEl, emailEl].forEach(i => i && i.classList.remove('bad'));
     const nm = nameEl ? nameEl.value.trim().replace(/\s+/g, ' ') : '';
     // +353 is fixed, so we want the 9 digits after it (85 123 4567). Also accept 085 123 4567,
     // +353 85 123 4567 or 00353..., and 8-digit Dublin landlines (1 234 5678).
@@ -236,10 +235,14 @@
     if (digits.indexOf('00353') === 0) digits = digits.slice(5);
     else if (digits.indexOf('353') === 0 && digits.length > 10) digits = digits.slice(3);
     if (digits.charAt(0) === '0') digits = digits.slice(1);
+    // Email is optional: blank is fine, but if typed it has to look like a real address.
+    const em = emailEl ? emailEl.value.trim() : '';
+    const okEmail = !em || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em);
     const okPhone = (digits.length === 9 || (digits.length === 8 && digits.charAt(0) === '1')) && !/^(\d)\1+$/.test(digits);
     const problem = nameEl && !/[A-Za-z\u00C0-\u024F]{2,}/.test(nm) ? [nameEl, 'Please enter your name.']
-      : phoneEl && !okPhone ? [phoneEl, 'Please enter your 9-digit number after +353, e.g. 85 123 4567.'] : null;
-    const missing = $$('input,select,textarea', form).filter(i => i.name !== 'website' && i !== nameEl && i !== phoneEl && ((i.required && !i.value.trim()) || badEmail(i)));
+      : phoneEl && !okPhone ? [phoneEl, 'Please enter your 9-digit number after +353, e.g. 85 123 4567.']
+      : emailEl && !okEmail ? [emailEl, 'Please check your email address, or leave it blank.'] : null;
+    const missing = $$('input,select,textarea', form).filter(i => i.name !== 'website' && i !== nameEl && i !== phoneEl && i !== emailEl && i.required && !i.value.trim());
     $$('.field', form).forEach(f => f.classList.remove('err'));
     missing.forEach(i => i.closest('.field') && i.closest('.field').classList.add('err'));
     const fe = $('.ferr', form); if (fe) fe.style.display = missing.length && !problem ? 'block' : 'none';
@@ -249,6 +252,7 @@
     let nice = '';
     if (phoneEl) { nice = digits.length === 9 ? digits.replace(/^(\d{2})(\d{3})(\d{4})$/, '$1 $2 $3') : digits.replace(/^(\d)(\d{3})(\d{4})$/, '$1 $2 $3'); phoneEl.value = nice; }
     if (nameEl) nameEl.value = nm;
+    if (emailEl) emailEl.value = em;
     const btn = $('button[type=submit]', form); const orig = btn.innerHTML; btn.disabled = true; btn.textContent = 'Sending…';
     const data = {}; $$('input,select,textarea', form).forEach(i => { if (i.name && i.name !== 'website' && i.value.trim()) data[i.name] = i.value; });
     if (phoneEl) data.phone = '+353 ' + nice;

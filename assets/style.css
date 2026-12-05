@@ -580,6 +580,7 @@ html.touch .in[data-reveal],html.touch .in[data-split],html.touch .in[data-clip]
 .hform{margin-top:18px;padding:16px;max-width:560px;background:rgba(7,29,68,.6);backdrop-filter:none;-webkit-backdrop-filter:none}
 .hform .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hform .field{margin:0}
+.hform .field.fwide{grid-column:1/-1}
 .hform label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hform input,.hform select{min-height:48px;padding:12px 14px;font-size:1rem;text-overflow:ellipsis}
 .hform .btn{margin-top:12px}
